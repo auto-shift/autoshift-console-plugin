@@ -1753,12 +1753,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/browser-chromium@npm:~1.65.1":
-  version: 1.65.1
-  resolution: "@playwright/browser-chromium@npm:1.65.1"
+"@playwright/browser-chromium@npm:~1.65.2":
+  version: 1.65.2
+  resolution: "@playwright/browser-chromium@npm:1.65.2"
   dependencies:
-    playwright-core: "npm:1.65.1"
-  checksum: 10c0/0645a074d2204a0de54f9972423d2c5b659aa6105589fe7c28d92aaa3147faaa7aa3e9acc3d6d6faa6ba63006b5d7119be39268e214d486a8ed5969b553e3989
+    playwright-core: "npm:1.65.2"
+  checksum: 10c0/daab5444ed4dc7498a2d8a54dd4263e2151fd13300afa65e781813bd57a4d67d22bfd548feae03c3c1a181539d42ba5193d15dd7c13015bdf39aaaccfbf8dd0a
   languageName: node
   linkType: hard
 
@@ -3307,7 +3307,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "autoshift-console@workspace:."
   dependencies:
-    "@playwright/browser-chromium": "npm:~1.65.1"
+    "@playwright/browser-chromium": "npm:~1.65.2"
     "@playwright/test": "npm:~1.65.1"
     "@swc/core": "npm:^1.15.47"
     "@swc/jest": "npm:^0.2.39"
@@ -8062,6 +8062,15 @@ __metadata:
   bin:
     playwright-core: cli.js
   checksum: 10c0/4406d4f8eff668a93aaada8382d25fcce8da5f679e9f31311888178d631ed0270eb40c0288129e41e15709c957a31932cac9753fdb332547a19bc3541d317e44
+  languageName: node
+  linkType: hard
+
+"playwright-core@npm:1.65.2":
+  version: 1.65.2
+  resolution: "playwright-core@npm:1.65.2"
+  bin:
+    playwright-core: cli.js
+  checksum: 10c0/046623f10fcc617d85c363e0d5279bac2dba6929fe168c9ef468ca9a19acded9bb9dcb3281750820446ca2c247d89bcb224e2e6fc522187079d177e0ecf94fef
   languageName: node
   linkType: hard
 
