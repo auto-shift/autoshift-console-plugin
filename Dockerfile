@@ -15,7 +15,7 @@
 # ephemeral checkout, which is how it builds against Red Hat's patched bases without waiting for
 # the Dependabot PR to merge.
 
-FROM registry.access.redhat.com/ubi9/nodejs-22:latest@sha256:9939252c87bdca536a0e908841464484b9db7f9ec37a90cc3e951f98a8a83bc8 AS build
+FROM registry.access.redhat.com/ubi9/nodejs-22:latest@sha256:b3f1ebd061de5a7fe534dd675dc7a702ae6d14d02698af18365b7298e9e4754a AS build
 USER root
 
 # Which OpenShift release this image is built for. One image per target: the console supplies
