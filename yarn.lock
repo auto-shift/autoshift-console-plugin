@@ -1753,12 +1753,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/browser-chromium@npm:~1.65.1":
-  version: 1.65.1
-  resolution: "@playwright/browser-chromium@npm:1.65.1"
+"@playwright/browser-chromium@npm:~1.66.0":
+  version: 1.66.0
+  resolution: "@playwright/browser-chromium@npm:1.66.0"
   dependencies:
-    playwright-core: "npm:1.65.1"
-  checksum: 10c0/0645a074d2204a0de54f9972423d2c5b659aa6105589fe7c28d92aaa3147faaa7aa3e9acc3d6d6faa6ba63006b5d7119be39268e214d486a8ed5969b553e3989
+    playwright-core: "npm:1.66.0"
+  checksum: 10c0/6bab397da1765bbf10cb3e8da6bee1b35739d51a3f7ae31230f85f6af800c3b19ded06a2d3b38662b5dd6caeab521b1be477ccff04856d84f1b82534622539d5
   languageName: node
   linkType: hard
 
@@ -3307,7 +3307,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "autoshift-console@workspace:."
   dependencies:
-    "@playwright/browser-chromium": "npm:~1.65.1"
+    "@playwright/browser-chromium": "npm:~1.66.0"
     "@playwright/test": "npm:~1.65.2"
     "@swc/core": "npm:^1.15.47"
     "@swc/jest": "npm:^0.2.39"
@@ -8056,21 +8056,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"playwright-core@npm:1.65.1":
-  version: 1.65.1
-  resolution: "playwright-core@npm:1.65.1"
-  bin:
-    playwright-core: cli.js
-  checksum: 10c0/4406d4f8eff668a93aaada8382d25fcce8da5f679e9f31311888178d631ed0270eb40c0288129e41e15709c957a31932cac9753fdb332547a19bc3541d317e44
-  languageName: node
-  linkType: hard
-
 "playwright-core@npm:1.65.2":
   version: 1.65.2
   resolution: "playwright-core@npm:1.65.2"
   bin:
     playwright-core: cli.js
   checksum: 10c0/046623f10fcc617d85c363e0d5279bac2dba6929fe168c9ef468ca9a19acded9bb9dcb3281750820446ca2c247d89bcb224e2e6fc522187079d177e0ecf94fef
+  languageName: node
+  linkType: hard
+
+"playwright-core@npm:1.66.0":
+  version: 1.66.0
+  resolution: "playwright-core@npm:1.66.0"
+  bin:
+    playwright-core: cli.js
+  checksum: 10c0/10db7b6261ce140aed0be988c7d461e7c07b3d280f3a1c8b2c08c9fc8adb95ac3b4a211c6a43be1b84f2f373c9fff6a7d43c7df90dd08ae60dc2bdef99a1af5d
   languageName: node
   linkType: hard
 
