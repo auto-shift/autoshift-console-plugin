@@ -26,9 +26,21 @@ updates:
       # let code past the compiler that fails at runtime. Bump alongside the Node version, not apart.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # The 4.20 and 4.21 SDKs parse PatternFly with the toolchain's TypeScript using
+      # moduleResolution node10, which TypeScript 6 rejects (TS5107), so ConsoleRemotePlugin
+      # throws before webpack starts. Hold the major until those targets are retired.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
     groups:
+      # webpack is in here, but a root bump alone can still fail 4.20/4.21: their SDK pulls in its
+      # own nested webpack, and one build then mixes two copies ("module.is is not a function").
+      # When that happens, run `yarn up -R webpack` in those target directories on the same branch.
       dev-tooling:
         patterns: ['eslint*', 'typescript*', '@typescript-eslint/*', 'prettier*', 'stylelint*', 'jest*', '@swc/*', 'webpack*']
+      # @playwright/test and the browser package must move together; separately, each PR passes CI
+      # (which runs no e2e) while leaving main with a browser the test runner does not match.
+      playwright:
+        patterns: ['@playwright/*']
 
   # OpenShift 4.20: the module-federation contract plus everything that ends up in the bundle.
   # Dependabot owns PatternFly here; the react / react-router / react-i18next / SDK versions are
