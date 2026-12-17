@@ -196,11 +196,15 @@ jobs:
           kubectl wait --for condition=established --timeout=60s -f integration-tests/kind/crds.yaml
           kubectl apply -f integration-tests/kind/fixtures.yaml
 
-      # The image's default nginx config serves the bundle over plain HTTP on 8080; the TLS listener
-      # on 9443 comes from a config the Helm chart mounts, which is not needed here.
+      # The bundle is copied out of the built image, so what loads is exactly what ships. The image
+      # itself is not run: its nginx needs the config the Helm chart mounts (log paths, the TLS
+      # listener on 9443) and exits on startup without it, which is the chart's concern, not this
+      # test's.
       - name: Serve the plugin
         run: |
-          docker run -d --name plugin -p 9001:8080 autoshift-console-plugin:e2e
+          docker create --name plugin autoshift-console-plugin:e2e
+          docker cp plugin:/usr/share/nginx/html "$RUNNER_TEMP/plugin"
+          (cd "$RUNNER_TEMP/plugin" && nohup python3 -m http.server 9001 > "$RUNNER_TEMP/plugin.log" 2>&1 &)
           curl -fsS --retry 10 --retry-connrefused --retry-delay 2 -o /dev/null \
             http://localhost:9001/plugin-manifest.json
 
@@ -231,7 +235,7 @@ jobs:
         if: failure()
         run: |
           docker logs console 2>&1 | tail -200
-          docker logs plugin 2>&1 | tail -50
+          tail -50 "$RUNNER_TEMP/plugin.log"
 
       - uses: actions/upload-artifact@v5
         if: failure()
