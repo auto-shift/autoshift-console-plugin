@@ -5,5 +5,7 @@ export async function checkErrors(page: Page) {
   const windowError = await page.evaluate(
     () => (window as Window & { windowError?: string }).windowError,
   );
-  expect(windowError, 'Console JS error detected').toBeUndefined();
+  // Consoles up to 4.21 initialise windowError to null, later ones leave it undefined; only a
+  // value means an error was caught.
+  expect(windowError ?? undefined, 'Console JS error detected').toBeUndefined();
 }

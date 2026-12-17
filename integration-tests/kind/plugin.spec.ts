@@ -66,5 +66,6 @@ test('cluster sets page lists both sets', async ({ page }) => {
 test('components page shows the Argo CD-delivered component', async ({ page }) => {
   await open(page, '/autoshift/components', 'Components');
   const table = page.getByRole('grid', { name: 'Components' });
-  await expect(table.getByText('logging', { exact: true })).toBeVisible();
+  // The cell, not just the text: "logging" also appears as the component's gating-label chip.
+  await expect(table.getByRole('gridcell', { name: 'logging', exact: true })).toBeVisible();
 });
