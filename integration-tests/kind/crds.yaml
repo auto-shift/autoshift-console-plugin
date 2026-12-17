@@ -1,0 +1,138 @@
+# Stand-in CRDs for the ACM and Argo CD kinds the plugin watches, so the e2e suite can run against
+# a kind cluster instead of an ACM hub. Schemaless on purpose: the plugin only reads these objects,
+# and what is under test is that it loads into the console and renders them, not how ACM validates.
+#
+# No status subresource either. That is what lets fixtures.yaml set `status` on create, the way the
+# real controllers would have filled it in.
+#
+# Group, version, kind and scope must match src/k8s/models.ts — the console resolves a watch through
+# API discovery, and a mismatch shows up as a page that never finishes loading.
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: managedclusters.cluster.open-cluster-management.io
+spec:
+  group: cluster.open-cluster-management.io
+  scope: Cluster
+  names:
+    {
+      plural: managedclusters,
+      singular: managedcluster,
+      kind: ManagedCluster,
+      listKind: ManagedClusterList,
+    }
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema: { type: object, x-kubernetes-preserve-unknown-fields: true }
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: managedclustersets.cluster.open-cluster-management.io
+spec:
+  group: cluster.open-cluster-management.io
+  scope: Cluster
+  names:
+    {
+      plural: managedclustersets,
+      singular: managedclusterset,
+      kind: ManagedClusterSet,
+      listKind: ManagedClusterSetList,
+    }
+  versions:
+    - name: v1beta2
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema: { type: object, x-kubernetes-preserve-unknown-fields: true }
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: placements.cluster.open-cluster-management.io
+spec:
+  group: cluster.open-cluster-management.io
+  scope: Namespaced
+  names: { plural: placements, singular: placement, kind: Placement, listKind: PlacementList }
+  versions:
+    - name: v1beta1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema: { type: object, x-kubernetes-preserve-unknown-fields: true }
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: placementdecisions.cluster.open-cluster-management.io
+spec:
+  group: cluster.open-cluster-management.io
+  scope: Namespaced
+  names:
+    {
+      plural: placementdecisions,
+      singular: placementdecision,
+      kind: PlacementDecision,
+      listKind: PlacementDecisionList,
+    }
+  versions:
+    - name: v1beta1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema: { type: object, x-kubernetes-preserve-unknown-fields: true }
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: placementbindings.policy.open-cluster-management.io
+spec:
+  group: policy.open-cluster-management.io
+  scope: Namespaced
+  names:
+    {
+      plural: placementbindings,
+      singular: placementbinding,
+      kind: PlacementBinding,
+      listKind: PlacementBindingList,
+    }
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema: { type: object, x-kubernetes-preserve-unknown-fields: true }
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: policies.policy.open-cluster-management.io
+spec:
+  group: policy.open-cluster-management.io
+  scope: Namespaced
+  names: { plural: policies, singular: policy, kind: Policy, listKind: PolicyList }
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema: { type: object, x-kubernetes-preserve-unknown-fields: true }
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: applications.argoproj.io
+spec:
+  group: argoproj.io
+  scope: Namespaced
+  names:
+    { plural: applications, singular: application, kind: Application, listKind: ApplicationList }
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema: { type: object, x-kubernetes-preserve-unknown-fields: true }

@@ -138,3 +138,111 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           trivyignores: .trivyignore.yaml
+
+  # Loads this PR's plugin into the real console image for each OpenShift target and drives it in
+  # a browser. lint-and-test proves the bundle builds against a target's contract; this proves the
+  # console then accepts it — the one failure nothing else here can see, because a contract
+  # mismatch builds clean and only shows up as every /autoshift route 404ing at runtime.
+  #
+  # No OpenShift needed: the console runs off-cluster against a kind cluster seeded with stand-in
+  # ACM/Argo CD CRDs and a synthetic AutoShift hub (integration-tests/kind/).
+  e2e:
+    needs: targets
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.targets.outputs.matrix) }}
+    env:
+      OCP_TARGET: ${{ matrix.ocp }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      # Root toolchain only: Playwright drives the browser, and the plugin under test is the image.
+      - name: Install toolchain
+        run: node "$(awk '/yarnPath:/{print $2}' .yarnrc.yml)" install --immutable
+
+      - name: Install browser
+        run: node_modules/.bin/playwright install --with-deps chromium
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build plugin image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: autoshift-console-plugin:e2e
+          build-args: OCP_TARGET=${{ matrix.ocp }}
+
+      - name: Create kind cluster
+        run: |
+          if ! command -v kind >/dev/null; then
+            curl -fsSLo /usr/local/bin/kind https://kind.sigs.k8s.io/dl/v0.30.0/kind-linux-amd64
+            chmod +x /usr/local/bin/kind
+          fi
+          kind create cluster --name e2e --wait 120s
+
+      - name: Seed the synthetic AutoShift hub
+        run: |
+          kubectl apply -f integration-tests/kind/crds.yaml
+          kubectl wait --for condition=established --timeout=60s -f integration-tests/kind/crds.yaml
+          kubectl apply -f integration-tests/kind/fixtures.yaml
+
+      # The bundle is copied out of the built image, so what loads is exactly what ships. The image
+      # itself is not run: its nginx needs the config the Helm chart mounts (log paths, the TLS
+      # listener on 9443) and exits on startup without it, which is the chart's concern, not this
+      # test's.
+      - name: Serve the plugin
+        run: |
+          # tar rather than docker cp: the nginx base image leaves a dangling symlink in its html
+          # directory (icons/poweredby.png), and docker cp refuses to copy one.
+          docker create --name plugin autoshift-console-plugin:e2e
+          mkdir -p "$RUNNER_TEMP/image"
+          docker export plugin | tar -x -C "$RUNNER_TEMP/image" usr/share/nginx/html
+          (cd "$RUNNER_TEMP/image/usr/share/nginx/html" && nohup python3 -m http.server 9001 > "$RUNNER_TEMP/plugin.log" 2>&1 &)
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 2 -o /dev/null \
+            http://localhost:9001/plugin-manifest.json
+
+      # Same settings start-console.sh uses for local development, with the console image taken from
+      # this target's entry in ocp-targets.json — a 4.20 bundle must be judged by a 4.20 console.
+      - name: Start console
+        run: |
+          kubectl create serviceaccount e2e -n default
+          kubectl create clusterrolebinding e2e --clusterrole cluster-admin --serviceaccount default:e2e
+          IMAGE=$(jq -r --arg t "$OCP_TARGET" '.targets[$t].consoleImage' ocp-targets.json)
+          docker run -d --name console --network host \
+            -e BRIDGE_USER_AUTH=disabled \
+            -e BRIDGE_K8S_MODE=off-cluster \
+            -e BRIDGE_K8S_MODE_OFF_CLUSTER_ENDPOINT="$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')" \
+            -e BRIDGE_K8S_MODE_OFF_CLUSTER_SKIP_VERIFY_TLS=true \
+            -e BRIDGE_K8S_AUTH=bearer-token \
+            -e BRIDGE_K8S_AUTH_BEARER_TOKEN="$(kubectl create token e2e -n default --duration 2h)" \
+            -e BRIDGE_USER_SETTINGS_LOCATION=localstorage \
+            -e BRIDGE_I18N_NAMESPACES=plugin__autoshift-console \
+            -e BRIDGE_PLUGINS=autoshift-console=http://localhost:9001 \
+            "$IMAGE"
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 2 -o /dev/null http://localhost:9000/health
+
+      - name: Run Playwright
+        run: node_modules/.bin/playwright test --project kind
+
+      - name: Console and plugin logs
+        if: failure()
+        run: |
+          docker logs console 2>&1 | tail -200 || true
+          tail -50 "$RUNNER_TEMP/plugin.log" || true
+
+      - uses: actions/upload-artifact@v5
+        if: failure()
+        with:
+          name: e2e-${{ matrix.ocp }}
+          path: integration-tests/results/
+          retention-days: 7
