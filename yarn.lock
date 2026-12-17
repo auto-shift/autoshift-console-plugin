@@ -1753,12 +1753,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@playwright/browser-chromium@npm:~1.65.1":
-  version: 1.65.1
-  resolution: "@playwright/browser-chromium@npm:1.65.1"
+"@playwright/browser-chromium@npm:~1.66.0":
+  version: 1.66.0
+  resolution: "@playwright/browser-chromium@npm:1.66.0"
   dependencies:
-    playwright-core: "npm:1.65.1"
-  checksum: 10c0/0645a074d2204a0de54f9972423d2c5b659aa6105589fe7c28d92aaa3147faaa7aa3e9acc3d6d6faa6ba63006b5d7119be39268e214d486a8ed5969b553e3989
+    playwright-core: "npm:1.66.0"
+  checksum: 10c0/6bab397da1765bbf10cb3e8da6bee1b35739d51a3f7ae31230f85f6af800c3b19ded06a2d3b38662b5dd6caeab521b1be477ccff04856d84f1b82534622539d5
   languageName: node
   linkType: hard
 
@@ -3307,7 +3307,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "autoshift-console@workspace:."
   dependencies:
-    "@playwright/browser-chromium": "npm:~1.65.1"
+    "@playwright/browser-chromium": "npm:~1.66.0"
     "@playwright/test": "npm:~1.66.0"
     "@swc/core": "npm:^1.15.47"
     "@swc/jest": "npm:^0.2.39"
@@ -8053,15 +8053,6 @@ __metadata:
     pvutils: "npm:^1.1.3"
     tslib: "npm:^2.8.1"
   checksum: 10c0/33cfab9283702782ae228bd2d4a51b1e9b2e0d6e2141207f29ee95716101ac4fe6e6821882da5f5eca28c74be3964b181b09e95cbbb757b2bd9dca918a5765fd
-  languageName: node
-  linkType: hard
-
-"playwright-core@npm:1.65.1":
-  version: 1.65.1
-  resolution: "playwright-core@npm:1.65.1"
-  bin:
-    playwright-core: cli.js
-  checksum: 10c0/4406d4f8eff668a93aaada8382d25fcce8da5f679e9f31311888178d631ed0270eb40c0288129e41e15709c957a31932cac9753fdb332547a19bc3541d317e44
   languageName: node
   linkType: hard
 
