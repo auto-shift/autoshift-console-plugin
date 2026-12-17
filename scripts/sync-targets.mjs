@@ -143,6 +143,12 @@ for (const [minor, spec] of Object.entries(targets)) {
    * differs: @types/react 17 against 18, react-router 5 against 7. Bundled packages live in this
    * directory rather than at the root, so `paths` and `typeRoots` both have to point here — TS
    * would otherwise walk up from src/ and find only the toolchain tree.
+   *
+   * The bare `../../node_modules` root is for entries in the base tsconfig's `types` that ship
+   * their own declarations instead of living under @types — @testing-library/jest-dom. Setting
+   * typeRoots switches off TypeScript's fallback node_modules lookup for `types` entries, so
+   * without it every target fails with TS2688. fork-ts-checker before 9.2 never reported that
+   * error, which is how it sat unnoticed until the 9.2 bump surfaced it.
    */
   stage(
     join(dir, 'tsconfig.json'),
@@ -150,7 +156,7 @@ for (const [minor, spec] of Object.entries(targets)) {
       {
         extends: '../../tsconfig.json',
         compilerOptions: {
-          typeRoots: ['./node_modules/@types', '../../node_modules/@types'],
+          typeRoots: ['./node_modules/@types', '../../node_modules/@types', '../../node_modules'],
           paths: {
             '@compat/router': ['./compat/router.ts'],
             ...Object.fromEntries(
