@@ -23,6 +23,13 @@ export default defineConfig({
       },
       dependencies: ['setup'],
     },
+    // CI: the real console for one OpenShift target against a seeded kind cluster, auth disabled.
+    // Run with `--project kind`; see integration-tests/kind/plugin.spec.ts.
+    {
+      name: 'kind',
+      testDir: './integration-tests/kind',
+      use: { browserName: 'chromium' },
+    },
   ],
   reporter: [
     ['list'],

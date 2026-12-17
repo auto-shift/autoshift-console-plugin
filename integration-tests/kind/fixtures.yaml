@@ -1,0 +1,197 @@
+# A small, made-up AutoShift hub for the e2e suite: deployment "autoshift" (policy namespace
+# policies-autoshift), two cluster sets, three clusters, and one component delivered by Argo CD.
+#
+# Every value is synthetic. fixtures/live/ holds a capture of a real hub and is git-ignored for
+# that reason; nothing here is copied from it. The shapes follow src/lib/model.ts, and the names
+# are what integration-tests/kind/*.spec.ts asserts on — change both together.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: policies-autoshift
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openshift-gitops
+---
+# ---- desired labels, per cluster set and per cluster ----
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-set.hub
+  namespace: policies-autoshift
+  labels: { autoshift.io/cluster-labels: 'true' }
+data:
+  labels: '{"autoshift.io/gitops":"true","autoshift.io/logging":"true","autoshift.io/openshift-version":"4.20.8"}'
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-set.workers
+  namespace: policies-autoshift
+  labels: { autoshift.io/cluster-labels: 'true' }
+data:
+  labels: '{"autoshift.io/gitops":"true","autoshift.io/logging":"true","autoshift.io/openshift-version":"4.20.8"}'
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: managed-cluster.worker-2
+  namespace: policies-autoshift
+  labels: { autoshift.io/cluster-labels: 'true' }
+data:
+  labels: '{"autoshift.io/logging":"_"}'
+---
+# ---- config layers: default < cluster set < cluster ----
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: default-configs
+  namespace: policies-autoshift
+  labels: { autoshift.io/cluster-default-configs: 'true' }
+data:
+  config: '{"logging":{"retention":"7d"}}'
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-set-config.workers
+  namespace: policies-autoshift
+  labels: { autoshift.io/cluster-set-configs: 'true' }
+data:
+  config: '{"logging":{"retention":"14d"}}'
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: managed-cluster-config.worker-1
+  namespace: policies-autoshift
+  labels: { autoshift.io/cluster-configs: 'true' }
+data:
+  config: '{"logging":{"retention":"30d"}}'
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: worker-1.rendered-config
+  namespace: policies-autoshift
+  labels: { autoshift.io/rendered-config-map: 'true' }
+data:
+  config: |
+    logging:
+      retention: 30d
+---
+# ---- managed clusters ----
+apiVersion: cluster.open-cluster-management.io/v1
+kind: ManagedCluster
+metadata:
+  name: local-cluster
+  labels:
+    cluster.open-cluster-management.io/clusterset: hub
+    autoshift.io/gitops: 'true'
+    autoshift.io/logging: 'true'
+    autoshift.io/self-managed: 'true'
+spec: { hubAcceptsClient: true }
+status:
+  conditions:
+    - { type: ManagedClusterConditionAvailable, status: 'True' }
+  version: { kubernetes: v1.33.4 }
+  clusterClaims:
+    - { name: version.openshift.io, value: 4.20.8 }
+---
+apiVersion: cluster.open-cluster-management.io/v1
+kind: ManagedCluster
+metadata:
+  name: worker-1
+  labels:
+    cluster.open-cluster-management.io/clusterset: workers
+    autoshift.io/gitops: 'true'
+    autoshift.io/logging: 'true'
+spec: { hubAcceptsClient: true }
+status:
+  conditions:
+    - { type: ManagedClusterConditionAvailable, status: 'True' }
+  version: { kubernetes: v1.33.4 }
+  clusterClaims:
+    - { name: version.openshift.io, value: 4.20.8 }
+---
+# Behind on its version and reporting a non-compliant policy, so the fleet page has something to
+# put under "Clusters needing attention".
+apiVersion: cluster.open-cluster-management.io/v1
+kind: ManagedCluster
+metadata:
+  name: worker-2
+  labels:
+    cluster.open-cluster-management.io/clusterset: workers
+    autoshift.io/gitops: 'true'
+spec: { hubAcceptsClient: true }
+status:
+  conditions:
+    - { type: ManagedClusterConditionAvailable, status: 'True' }
+  version: { kubernetes: v1.32.9 }
+  clusterClaims:
+    - { name: version.openshift.io, value: 4.19.14 }
+---
+# ---- one component: Argo CD Application -> Policy -> PlacementBinding -> Placement ----
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: autoshift-logging
+  namespace: openshift-gitops
+  labels: { app: autoshift-policies }
+spec:
+  source:
+    repoURL: https://example.invalid/autoshift.git
+    path: policies/stable/logging
+    targetRevision: main
+status:
+  sync: { status: Synced, revision: 0123456789abcdef0123456789abcdef01234567 }
+  health: { status: Healthy }
+---
+apiVersion: policy.open-cluster-management.io/v1
+kind: Policy
+metadata:
+  name: policy-logging-operator
+  namespace: policies-autoshift
+  labels: { argocd.argoproj.io/instance: autoshift-logging }
+spec: { disabled: false, remediationAction: enforce }
+status:
+  compliant: NonCompliant
+  status:
+    - { clustername: local-cluster, clusternamespace: local-cluster, compliant: Compliant }
+    - { clustername: worker-1, clusternamespace: worker-1, compliant: Compliant }
+    - { clustername: worker-2, clusternamespace: worker-2, compliant: NonCompliant }
+---
+apiVersion: policy.open-cluster-management.io/v1
+kind: PlacementBinding
+metadata:
+  name: binding-logging-operator
+  namespace: policies-autoshift
+placementRef:
+  { name: placement-logging, kind: Placement, apiGroup: cluster.open-cluster-management.io }
+subjects:
+  - { name: policy-logging-operator, kind: Policy, apiGroup: policy.open-cluster-management.io }
+---
+apiVersion: cluster.open-cluster-management.io/v1beta1
+kind: Placement
+metadata:
+  name: placement-logging
+  namespace: policies-autoshift
+spec:
+  predicates:
+    - requiredClusterSelector:
+        labelSelector:
+          matchExpressions:
+            - { key: autoshift.io/logging, operator: In, values: ['true'] }
+---
+apiVersion: cluster.open-cluster-management.io/v1beta1
+kind: PlacementDecision
+metadata:
+  name: placement-logging-decision-1
+  namespace: policies-autoshift
+  labels: { cluster.open-cluster-management.io/placement: placement-logging }
+status:
+  decisions:
+    - { clusterName: local-cluster, reason: '' }
+    - { clusterName: worker-1, reason: '' }
+    - { clusterName: worker-2, reason: '' }
