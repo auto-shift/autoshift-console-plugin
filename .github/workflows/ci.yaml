@@ -202,9 +202,12 @@ jobs:
       # test's.
       - name: Serve the plugin
         run: |
+          # tar rather than docker cp: the nginx base image leaves a dangling symlink in its html
+          # directory (icons/poweredby.png), and docker cp refuses to copy one.
           docker create --name plugin autoshift-console-plugin:e2e
-          docker cp plugin:/usr/share/nginx/html "$RUNNER_TEMP/plugin"
-          (cd "$RUNNER_TEMP/plugin" && nohup python3 -m http.server 9001 > "$RUNNER_TEMP/plugin.log" 2>&1 &)
+          mkdir -p "$RUNNER_TEMP/image"
+          docker export plugin | tar -x -C "$RUNNER_TEMP/image" usr/share/nginx/html
+          (cd "$RUNNER_TEMP/image/usr/share/nginx/html" && nohup python3 -m http.server 9001 > "$RUNNER_TEMP/plugin.log" 2>&1 &)
           curl -fsS --retry 10 --retry-connrefused --retry-delay 2 -o /dev/null \
             http://localhost:9001/plugin-manifest.json
 
@@ -234,8 +237,8 @@ jobs:
       - name: Console and plugin logs
         if: failure()
         run: |
-          docker logs console 2>&1 | tail -200
-          tail -50 "$RUNNER_TEMP/plugin.log"
+          docker logs console 2>&1 | tail -200 || true
+          tail -50 "$RUNNER_TEMP/plugin.log" || true
 
       - uses: actions/upload-artifact@v5
         if: failure()
