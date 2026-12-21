@@ -23,8 +23,8 @@
     "test-e2e-headless": "playwright test"
   },
   "devDependencies": {
-    "@playwright/browser-chromium": "~1.66.0",
-    "@playwright/test": "~1.66.0",
+    "@playwright/browser-chromium": "~1.66.1",
+    "@playwright/test": "~1.66.1",
     "@swc/core": "^1.16.31",
     "@swc/jest": "^0.2.39",
     "@testing-library/dom": "^10.4.2",
