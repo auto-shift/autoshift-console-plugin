@@ -3457,7 +3457,7 @@ __metadata:
     eslint-plugin-testing-library: "npm:^7.16.3"
     fork-ts-checker-webpack-plugin: "npm:^9.2.4"
     globals: "npm:^17.15.0"
-    i18next: "npm:^27.2.12"
+    i18next: "npm:^27.2.17"
     i18next-cli: "npm:1.98.0"
     jest: "npm:^30.5.2"
     jest-environment-jsdom: "npm:^30.5.2"
@@ -5773,7 +5773,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next@npm:^27.0.1, i18next@npm:^27.2.12":
+"i18next@npm:^27.0.1":
   version: 27.2.12
   resolution: "i18next@npm:27.2.12"
   peerDependencies:
@@ -5782,6 +5782,18 @@ __metadata:
     typescript:
       optional: true
   checksum: 10c0/9464185678b0f7c31bd99f290d62fb273698f57e92518a58d76727455c97aa6e6f1f3df49a7dc1e13fcaa336348452be8dfdcec5d63163a21bd969849b6311bd
+  languageName: node
+  linkType: hard
+
+"i18next@npm:^27.2.17":
+  version: 27.2.17
+  resolution: "i18next@npm:27.2.17"
+  peerDependencies:
+    typescript: ^5 || ^6 || ^7
+  peerDependenciesMeta:
+    typescript:
+      optional: true
+  checksum: 10c0/dca94c982011c1c29dfe9a325ad82e236761c9020cb0d45896aa011b94f4440e60d57a85273b458dc1fe97ba4284d907454d22a073a4e42f2da4c7c5eacba537
   languageName: node
   linkType: hard
 
